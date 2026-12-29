@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نیکا | دستیار صوتی</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#050914;color:white;
+font-family:Tahoma,Arial;text-align:center;
+}
+header{padding:35px 10px;color:#00c8ff}
+h1{font-size:38px}
+.circle{
+width:150px;height:150px;border-radius:50%;
+border:3px solid #00c8ff;
+margin:55px auto;
+display:flex;align-items:center;
+justify-content:center;
+box-shadow:0 0 35px #007bff;
+font-size:65px;
+}
+button{
+background:#007cff;color:white;
+border:0;border-radius:14px;
+padding:16px 30px;margin:10px;
+font-size:18px;
+}
+#status{color:#00c8ff;margin:25px}
+input{
+width:85%;padding:15px;
+border-radius:12px;border:0;
+font-size:16px;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>نیکا 💙</h1>
+<p>دستیار صوتی هوشمند فارسی</p>
+</header>
+
+<div class="circle">🎙️</div>
+
+<p id="status">سلام! من نیکا هستم.</p>
+
+<button onclick="listen()">🎤 صحبت با نیکا</button>
+
+<br>
+
+<input id="msg" placeholder="پیامت رو بنویس...">
+
+<button onclick="send()">ارسال</button>
+
+<script>
+function speak(text){
+let u=new SpeechSynthesisUtterance(text);
+u.lang="fa-IR";
+u.rate=0.9;
+let voices=speechSynthesis.getVoices();
+let fa=voices.filter(v=>v.lang.startsWith("fa"));
+if(fa.length) u.voice=fa[0];
+speechSynthesis.speak(u);
+}
+
+function reply(t){
+let answer="سلام، من نیکا هستم. چطور می‌تونم کمکت کنم؟";
+if(t.includes("سلام")) answer="سلام عزیزم! خوبی؟";
+if(t.includes("اسمت")) answer="اسم من نیکاست.";
+if(t.includes("خوبی")) answer="ممنونم، خوبم. تو چطوری؟";
+document.getElementById("status").innerText=answer;
+speak(answer);
+}
+
+function send(){
+let t=document.getElementById("msg").value;
+if(t) reply(t);
+}
+
+function listen(){
+let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){
+document.getElementById("status").innerText="مرورگر از تشخیص صدا پشتیبانی نمی‌کند.";
+return;
+}
+let r=new R();
+r.lang="fa-IR";
+r.onresult=e=>reply(e.results[0][0].transcript);
+r.start();
+document.getElementById("status").innerText="دارم گوش می‌دم...";
+}
+speechSynthesis.getVoices();
+</script>
+</body>
+</html>
