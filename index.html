@@ -1,96 +1,195 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نیکا | دستیار صوتی</title>
+<title>Nika AI | Pirate</title>
 <style>
 *{box-sizing:border-box}
 body{
-margin:0;background:#050914;color:white;
-font-family:Tahoma,Arial;text-align:center;
+ margin:0;background:#050914;color:#eaf5ff;
+ font-family:Tahoma,Arial,sans-serif;
 }
-header{padding:35px 10px;color:#00c8ff}
-h1{font-size:38px}
-.circle{
-width:150px;height:150px;border-radius:50%;
-border:3px solid #00c8ff;
-margin:55px auto;
-display:flex;align-items:center;
-justify-content:center;
-box-shadow:0 0 35px #007bff;
-font-size:65px;
+.app{max-width:500px;margin:auto;padding:22px}
+header{text-align:center;padding:24px 0}
+.logo{
+ width:85px;height:85px;margin:auto;border-radius:50%;
+ display:grid;place-items:center;font-size:38px;
+ background:#071c36;border:2px solid #00aaff;
+ box-shadow:0 0 30px #007bff66;
 }
-button{
-background:#007cff;color:white;
-border:0;border-radius:14px;
-padding:16px 30px;margin:10px;
-font-size:18px;
+h1{color:#38baff;margin-bottom:5px}
+.sub{color:#8299b5;font-size:12px}
+.card{
+ background:#0b1528;border:1px solid #183657;
+ border-radius:17px;padding:17px;margin:15px 0;
 }
-#status{color:#00c8ff;margin:25px}
-input{
-width:85%;padding:15px;
-border-radius:12px;border:0;
-font-size:16px;
+h3{color:#40baff;margin-top:0}
+select,input,button{
+ width:100%;padding:13px;border-radius:10px;
+ border:1px solid #24446a;background:#101f36;
+ color:white;font-size:14px;margin-top:9px;
 }
+button{background:#087ed0;border:0;font-weight:bold}
+button.secondary{background:#142c48}
+button:active{opacity:.7}
+#status{color:#5fc8ff;font-size:13px;min-height:22px}
+.chat{
+ height:180px;overflow:auto;background:#07101f;
+ padding:12px;border-radius:10px;font-size:13px;
+}
+.msg{margin:9px 0;padding:10px;border-radius:10px}
+.nika{background:#102e4c}
+.me{background:#193b31}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+small{color:#8ba3bf}
 </style>
 </head>
 <body>
+<div class="app">
 <header>
-<h1>نیکا 💙</h1>
-<p>دستیار صوتی هوشمند فارسی</p>
+ <div class="logo">🎙️</div>
+ <h1>NIKA AI</h1>
+ <div class="sub">دستیار شخصی تو | PIRATE</div>
 </header>
 
-<div class="circle">🎙️</div>
+<div class="card">
+ <h3>🌸 انتخاب صدای نیکا</h3>
+ <small>صداهای موجود روی گوشی نمایش داده می‌شوند.</small>
+ <select id="voice"></select>
+ <button onclick="testVoice()">🔊 شنیدن صدای انتخابی</button>
+ <button class="secondary" onclick="loadVoices()">🔄 به‌روزرسانی صداها</button>
+ <p id="voiceInfo" class="sub"></p>
+</div>
 
-<p id="status">سلام! من نیکا هستم.</p>
+<div class="card">
+ <h3>💬 گفت‌وگو با نیکا</h3>
+ <div class="chat" id="chat">
+  <div class="msg nika">سلام! من نیکا هستم. منتظر فرمانت هستم 💙</div>
+ </div>
+ <input id="message" placeholder="اینجا برای نیکا بنویس...">
+ <div class="row">
+  <button onclick="sendMessage()">ارسال</button>
+  <button class="secondary" onclick="listen()">🎤 صحبت کن</button>
+ </div>
+ <p id="status"></p>
+</div>
 
-<button onclick="listen()">🎤 صحبت با نیکا</button>
+<div class="card">
+ <h3>⏰ یادآوری صوتی</h3>
+ <input id="reminderText" placeholder="مثلاً زمان رفتن به باشگاه">
+ <input id="reminderTime" type="datetime-local">
+ <button onclick="addReminder()">ثبت یادآوری</button>
+ <p id="reminderStatus" class="sub"></p>
+</div>
 
-<br>
-
-<input id="msg" placeholder="پیامت رو بنویس...">
-
-<button onclick="send()">ارسال</button>
+<div class="card">
+ <h3>⚙️ وضعیت دستیار</h3>
+ <p class="sub">موتور صدا: گفتار گوشی</p>
+ <p class="sub">تشخیص گفتار: وابسته به پشتیبانی مرورگر</p>
+ <p class="sub">هوش مصنوعی: اتصال API هنوز انجام نشده است.</p>
+</div>
+</div>
 
 <script>
+const voiceSelect=document.getElementById('voice');
+let voices=[];
+
+function loadVoices(){
+ voices=speechSynthesis.getVoices();
+ voiceSelect.innerHTML='';
+ const fa=voices.filter(v=>v.lang.toLowerCase().startsWith('fa'));
+ const others=voices.filter(v=>!v.lang.toLowerCase().startsWith('fa'));
+ const ordered=[...fa,...others];
+ ordered.forEach((v,i)=>{
+  const o=document.createElement('option');
+  o.value=i;
+  o.textContent=v.name+' ('+v.lang+')';
+  voiceSelect.appendChild(o);
+ });
+ document.getElementById('voiceInfo').textContent=
+ ordered.length+' صدای نصب‌شده پیدا شد. صدای زنانه تضمین‌شده نیست.';
+ voices=ordered;
+}
+if('speechSynthesis' in window){
+ loadVoices();
+ speechSynthesis.onvoiceschanged=loadVoices;
+}
+
 function speak(text){
-let u=new SpeechSynthesisUtterance(text);
-u.lang="fa-IR";
-u.rate=0.9;
-let voices=speechSynthesis.getVoices();
-let fa=voices.filter(v=>v.lang.startsWith("fa"));
-if(fa.length) u.voice=fa[0];
-speechSynthesis.speak(u);
+ if(!('speechSynthesis' in window)){
+  alert('مرورگر از گفتار پشتیبانی نمی‌کند');return;
+ }
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang='fa-IR';
+ const v=voices[voiceSelect.value];
+ if(v){u.voice=v;u.lang=v.lang;}
+ u.rate=0.95;
+ u.pitch=1.12;
+ speechSynthesis.speak(u);
 }
-
-function reply(t){
-let answer="سلام، من نیکا هستم. چطور می‌تونم کمکت کنم؟";
-if(t.includes("سلام")) answer="سلام عزیزم! خوبی؟";
-if(t.includes("اسمت")) answer="اسم من نیکاست.";
-if(t.includes("خوبی")) answer="ممنونم، خوبم. تو چطوری؟";
-document.getElementById("status").innerText=answer;
-speak(answer);
+function testVoice(){
+ speak('سلام! من نیکا هستم. خوشحالم که با هم کار می‌کنیم.');
 }
-
-function send(){
-let t=document.getElementById("msg").value;
-if(t) reply(t);
+function addMessage(text,type){
+ const d=document.createElement('div');
+ d.className='msg '+type;
+ d.textContent=text;
+ const chat=document.getElementById('chat');
+ chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
 }
-
+function sendMessage(){
+ const input=document.getElementById('message');
+ const t=input.value.trim();
+ if(!t)return;
+ addMessage(t,'me');
+ input.value='';
+ addMessage('پیامت رو دریافت کردم. برای پاسخ هوشمند، اتصال امن هوش مصنوعی باید فعال بشه. 💙','nika');
+}
 function listen(){
-let R=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!R){
-document.getElementById("status").innerText="مرورگر از تشخیص صدا پشتیبانی نمی‌کند.";
-return;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+  document.getElementById('status').textContent=
+  'تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود.';
+  return;
+ }
+ const r=new SR();
+ r.lang='fa-IR';
+ r.interimResults=false;
+ r.onstart=()=>document.getElementById('status').textContent='دارم گوش می‌کنم... 🎧';
+ r.onresult=e=>{
+  document.getElementById('message').value=e.results[0][0].transcript;
+  document.getElementById('status').textContent='صدات دریافت شد.';
+ };
+ r.onerror=()=>document.getElementById('status').textContent='دسترسی میکروفون یا تشخیص گفتار مشکل دارد.';
+ r.start();
 }
-let r=new R();
-r.lang="fa-IR";
-r.onresult=e=>reply(e.results[0][0].transcript);
-r.start();
-document.getElementById("status").innerText="دارم گوش می‌دم...";
+function addReminder(){
+ const t=document.getElementById('reminderText').value.trim();
+ const time=document.getElementById('reminderTime').value;
+ const target=new Date(time).getTime();
+ if(!t||!time||target<=Date.now()){
+  alert('متن و زمان معتبر وارد کن.');return;
+ }
+ const delay=target-Date.now();
+ document.getElementById('reminderStatus').textContent=
+ 'یادآوری ثبت شد؛ صفحه باید باز بماند.';
+ setTimeout(()=>{
+  const msg='یادآوری! '+t;
+  speak(msg);
+  if('Notification' in window && Notification.permission==='granted'){
+   new Notification('یادآوری نیکا',{body:t});
+  }else{
+   alert(msg);
+  }
+ },delay);
+ if('Notification' in window && Notification.permission==='default'){
+  Notification.requestPermission();
+ }
 }
-speechSynthesis.getVoices();
 </script>
 </body>
 </html>
